@@ -1,0 +1,2 @@
+<div class="section"  id="ASSUNTO"> {{ASSUNTO}}</div>
+<div class="section"  id="front" class="items"> {{edit:Front}}</div>

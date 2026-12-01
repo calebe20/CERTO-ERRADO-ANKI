@@ -1,0 +1,55 @@
+<style>
+::highlight(questao-de-prova) {
+  color: #9edff0;
+}
+</style>
+<script>
+(() => {
+  const field = document.getElementById("OUTRAS");
+  if (!field || !window.Highlight || !window.CSS?.highlights) return;
+  CSS.highlights.delete("questao-de-prova");
+
+  // Map text offsets to the original nodes so the editable field stays intact.
+  let text = "";
+  const segments = [];
+
+  function read(node) {
+    if (node.nodeType === Node.TEXT_NODE && node.length) {
+      segments.push({ node, start: text.length, end: text.length + node.length });
+      text += node.data;
+    } else if (node.nodeName === "BR") {
+      text += "\n";
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const block = /^(DIV|P|LI)$/.test(node.nodeName);
+      if (block) text += "\n";
+      node.childNodes.forEach(read);
+      if (block) text += "\n";
+    }
+  }
+
+  read(field);
+  // Each section begins with an exam identifier such as (IESES - TJ-PA),
+  // or with the open-question label. Match the verdict within that section.
+  const section = /^[^\S\n]*(\((?!CERTO\)|ERRADO\))[\p{Lu}\d][\p{Lu}\d ./:–—-]{1,79}\))|^[^\S\n]*Pergunta aberta[ \t]*:/gmu;
+  const starts = Array.from(text.matchAll(section));
+  const highlight = new Highlight();
+
+  starts.forEach((start, index) => {
+    if (!start[1]) return;
+    const limit = starts[index + 1]?.index ?? text.length;
+    const verdict = /\((?:CERTO|ERRADO)\)(?=[^\S\n]*(?:\n|$))/i.exec(text.slice(start.index, limit));
+    if (!verdict) return;
+
+    const from = start.index + start[0].length - start[1].length;
+    const to = start.index + verdict.index + verdict[0].length;
+    const first = segments.find((segment) => segment.end > from);
+    const last = segments.find((segment) => segment.end >= to);
+    const range = document.createRange();
+    range.setStart(first.node, from - first.start);
+    range.setEnd(last.node, to - last.start);
+    highlight.add(range);
+  });
+
+  if (highlight.size) CSS.highlights.set("questao-de-prova", highlight);
+})();
+</script>

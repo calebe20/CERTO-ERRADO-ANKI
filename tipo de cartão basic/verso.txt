@@ -1,0 +1,108 @@
+{{#ASSUNTO}}
+<div class="section" id="ASSUNTO">{{ASSUNTO}}</div>
+{{/ASSUNTO}}
+
+<div class="section" id="front">{{edit:Front}}</div>
+
+<div class="ep-answer-bar">
+  {{#Back}}
+  <div class="section" id="back">{{edit:Back}}</div>
+  {{/Back}}
+</div>
+
+<div class="ep-grid" id="ep-grid">
+  <div class="ep-col-left">
+    {{#COMENTARIO}}
+    <div class="section" id="COMENTARIO">{{edit:COMENTARIO}}</div>
+    {{/COMENTARIO}}
+
+    {{#LETRA DA LEI}}
+    <div class="section" id="LETRA">{{edit:LETRA DA LEI}}</div>
+    {{/LETRA DA LEI}}
+  </div>
+
+  <div class="ep-col-right" id="ep-col-right">
+    {{#EXTRA 1}}
+    <div class="section extra-item">{{EXTRA 1}}</div>
+    {{/EXTRA 1}}
+
+    {{#OUTRAS QUESTÕES}}
+    <div class="section" id="OUTRAS">{{edit:OUTRAS QUESTÕES}}</div>
+    {{/OUTRAS QUESTÕES}}
+
+    {{#EXTRA 2}}
+    <div class="section extra-item">{{EXTRA 2}}</div>
+    {{/EXTRA 2}}
+
+    {{#EXTRA 3}}
+    <div class="section extra-item">{{EXTRA 3}}</div>
+    {{/EXTRA 3}}
+
+    {{#EXTRA 4}}
+    <div class="section extra-item">{{EXTRA 4}}</div>
+    {{/EXTRA 4}}
+  </div>
+</div>
+
+<script>
+(function () {
+  var statusEl = document.querySelector('p[role="status"]');
+  var backDiv = document.getElementById("back");
+  var cardEl = document.querySelector(".card");
+  var gridEl = document.getElementById("ep-grid");
+  var rightCol = document.getElementById("ep-col-right");
+
+  // Se a coluna direita estiver vazia, expande a esquerda para 100%
+  if (gridEl && rightCol && rightCol.children.length === 0) {
+    rightCol.style.display = "none";
+    gridEl.classList.add("ep-grid-single");
+  }
+
+  var statusText = statusEl ? (statusEl.textContent || "").toLowerCase() : "";
+  var errou = statusText.indexOf("você errou") !== -1;
+  var acertou = statusText.indexOf("você acertou") !== -1;
+
+  if (statusEl && (errou || acertou)) {
+    statusEl.style.padding = "10px 14px";
+    statusEl.style.margin = "0 0 10px 0";
+    statusEl.style.borderRadius = "10px";
+    statusEl.style.fontSize = "16px";
+    statusEl.style.fontWeight = "700";
+    statusEl.style.textAlign = "center";
+    statusEl.style.letterSpacing = "0.01em";
+
+    if (errou) {
+      statusEl.innerHTML = "✕ " + statusEl.innerHTML;
+      statusEl.style.background = "linear-gradient(135deg, #5c0b0b, #3b0707)";
+      statusEl.style.border = "2px solid #ef4444";
+      statusEl.style.color = "#fecaca";
+      statusEl.style.boxShadow = "0 0 18px rgba(239, 68, 68, 0.35)";
+      if (cardEl) cardEl.style.border = "1px solid rgba(239, 68, 68, 0.45)";
+    } else if (acertou) {
+      statusEl.innerHTML = "✓ " + statusEl.innerHTML;
+      statusEl.style.background = "linear-gradient(135deg, #064e3b, #052e23)";
+      statusEl.style.border = "2px solid #10b981";
+      statusEl.style.color = "#a7f3d0";
+      statusEl.style.boxShadow = "0 0 14px rgba(16, 185, 129, 0.25)";
+      if (cardEl) cardEl.style.border = "1px solid rgba(16, 185, 129, 0.35)";
+    }
+  }
+
+  if (backDiv) {
+    var texto = (backDiv.textContent || "").toLowerCase().trim();
+    if (errou) {
+      backDiv.style.background = "rgba(239, 68, 68, 0.12)";
+      backDiv.style.borderColor = "rgba(239, 68, 68, 0.35)";
+      backDiv.style.color = "#fca5a5";
+    } else if (texto.indexOf("certo") !== -1) {
+      backDiv.style.background = "rgba(16, 185, 129, 0.14)";
+      backDiv.style.borderColor = "rgba(16, 185, 129, 0.35)";
+      backDiv.style.color = "#6ee7b7";
+    } else if (texto.indexOf("errado") !== -1) {
+      backDiv.style.background = "rgba(239, 68, 68, 0.14)";
+      backDiv.style.borderColor = "rgba(239, 68, 68, 0.35)";
+      backDiv.style.color = "#fca5a5";
+    }
+  }
+})();
+</script>
