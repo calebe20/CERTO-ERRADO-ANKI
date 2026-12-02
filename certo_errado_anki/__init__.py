@@ -239,3 +239,7 @@ gui_hooks.card_will_show.append(_show_card)
 gui_hooks.webview_did_receive_js_message.append(_message)
 gui_hooks.reviewer_will_answer_card.append(_before_answer)
 gui_hooks.state_shortcuts_will_change.append(_shortcuts)
+
+if getattr(mw, "form", None) is not None:
+    from .estudopro_results import add_menu
+    add_menu(mw)
